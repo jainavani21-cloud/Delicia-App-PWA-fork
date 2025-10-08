@@ -1,34 +1,70 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Delice Food App</title>
-    
-    <!-- Link to Manifest -->
-    <link rel="manifest" href="manifest.json">
+</div>
+</div>
+</header>
 
-    <!-- Link to CSS -->
-    <link rel="stylesheet" href="styles.css">
 
-    <!-- Register Service Worker -->
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./service-worker.js')
-                .then(reg => console.log('Service Worker Registered', reg.scope))
-                .catch(err => console.log('Service Worker Not Registered', err));
-            });
-        }
-    </script>
-</head>
-<body>
-    <h1>Welcome to Delice Food App</h1>
-    <p>Install our app for a better experience!</p>
+<main class="container main-content">
+<section class="hero" aria-labelledby="hero-heading">
+<div class="hero-copy">
+<h1 id="hero-heading">Welcome to Delicia's</h1>
+<p class="tagline">Handcrafted desserts — pastries, cakes, gelato & more. Made daily with love.</p>
+<p class="cta">Download our PWA for exclusive offers and offline menus.</p>
+<p class="promo">Opening special: <strong>Get 10% off</strong> your first order in the app!</p>
+</div>
+<div class="hero-media" aria-hidden="true">
+<!-- Decorative dessert illustration (SVG) -->
+<svg viewBox="0 0 200 140" class="dessert-illustration" xmlns="http://www.w3.org/2000/svg">
+<rect x="10" y="60" width="180" height="60" rx="8" fill="var(--accent)" opacity="0.12"/>
+<circle cx="100" cy="54" r="36" fill="var(--accent)"/>
+<path d="M72 48 q28 -28 56 0" fill="none" stroke="var(--accent-contrast)" stroke-width="6" stroke-linecap="round"/>
+</svg>
+</div>
+</section>
 
-    <!-- Install Button -->
-    <button id="install-btn" style="display: none;">Install App</button>
 
-    <script src="script.js"></script>
+<section class="menu" aria-label="Popular desserts">
+<h2>Popular at Delicia's</h2>
+<div class="cards">
+<article class="card">
+<h3>Caramel Bliss Cake</h3>
+<p>Layers of moist sponge, sea-salt caramel and whipped mascarpone.</p>
+</article>
+
+
+<article class="card">
+<h3>Midnight Chocolate Tart</h3>
+<p>Intensely dark chocolate, crisp crust, finished with cocoa dust.</p>
+</article>
+
+
+<article class="card">
+<h3>Berry Sunrise Gelato</h3>
+<p>House-made gelato with seasonal berries and a citrus zing.</p>
+</article>
+</div>
+</section>
+
+
+<section class="about" aria-labelledby="about-heading">
+<h2 id="about-heading">Why people love Delicia's</h2>
+<ul>
+<li>Small-batch recipes – made every morning</li>
+<li>Only natural ingredients, locally sourced where possible</li>
+<li>Cozy cafe ambience — perfect for meetups and dates</li>
+</ul>
+</section>
+</main>
+
+
+<footer class="site-footer">
+<div class="container">
+<p>© <span id="year"></span> Delicia's — All rights reserved • <a href="#">Privacy</a></p>
+</div>
+</footer>
+
+
+<!-- Minimal offline fallback page is pre-cached by the service worker -->
+<script defer src="script.js"></script>
 </body>
 </html>

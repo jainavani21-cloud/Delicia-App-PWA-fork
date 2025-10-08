@@ -1,47 +1,51 @@
-const CACHE_NAME = 'delice-cache-v1';
-const urlsToCache = [
-    './',
-    './index.html',
-    './styles.css',
-    './script.js',
-    './icon-192x192.png',
-    './icon-512x512.png'
-];
-
-// Install Service Worker
-self.addEventListener('install', event => {
-    event.waitUntil(
-        caches.open(CACHE_NAME).then(cache => {
-            console.log('Opened cache');
-            return cache.addAll(urlsToCache);
-        })
-    );
-});
-
-// Activate Service Worker (Old cache cleanup)
+/* service-worker.js — improved caching with navigation fallback */
 self.addEventListener('activate', event => {
-    event.waitUntil(
-        caches.keys().then(cacheNames => {
-            return Promise.all(
-                cacheNames.filter(cache => cache !== CACHE_NAME).map(cache => caches.delete(cache))
-            );
-        })
-    );
+event.waitUntil(
+caches.keys().then(keys => Promise.all(
+keys.filter(key => key !== PRECACHE && key !== RUNTIME).map(key => caches.delete(key))
+)).then(() => self.clients.claim())
+);
 });
 
-// Fetch Requests with Network Fallback
+
+// Fetch — Cache-first for same-origin requests, navigation fallback
 self.addEventListener('fetch', event => {
-    event.respondWith(
-        caches.match(event.request).then(response => {
-            return response || fetch(event.request)
-                .then(networkResponse => {
-                    return caches.open(CACHE_NAME).then(cache => {
-                        cache.put(event.request, networkResponse.clone());
-                        return networkResponse;
-                    });
-                });
-        }).catch(() => {
-            return caches.match('./index.html'); // Offline fallback
-        })
-    );
+// Only handle GET requests
+if (event.request.method !== 'GET') return;
+
+
+const requestURL = new URL(event.request.url);
+
+
+// Navigation requests -> serve cached page or fallback to offline.html
+if (event.request.mode === 'navigate') {
+event.respondWith(
+fetch(event.request).catch(() => caches.match('./offline.html'))
+);
+return;
+}
+
+
+// For other requests, try cache first then network
+event.respondWith(
+caches.match(event.request).then(cachedResponse => {
+if (cachedResponse) return cachedResponse;
+
+
+return caches.open(RUNTIME).then(cache =>
+fetch(event.request).then(response => {
+// Protect against opaque responses
+if (response && response.status === 200 && response.type !== 'opaque') {
+cache.put(event.request, response.clone());
+}
+return response;
+}).catch(() => {
+// If request is for an image, return a tiny SVG placeholder
+if (event.request.destination === 'image') {
+return new Response('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="100%" height="100%" fill="#eee"/></svg>', { headers: { 'Content-Type': 'image/svg+xml' }});
+}
+})
+);
+})
+);
 });
